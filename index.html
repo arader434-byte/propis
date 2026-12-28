@@ -191,6 +191,10 @@ input[type=range]::-moz-range-thumb{
   box-shadow:inset 0 0 160px rgba(8,3,0,.38);
   transition:background-color .3s;
 }
+.stage::before{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:#090502;opacity:var(--dim,0);transition:opacity .18s;
+}
 .stage[data-tone="light"]{
   --page-hi:rgba(255,246,228,.24);
   --page-lo:rgba(70,58,44,.15);
@@ -363,6 +367,11 @@ input[type=range]::-moz-range-thumb{
       <input type="range" id="slant" min="0" max="28" value="12">
     </div>
 
+    <div class="field">
+      <label for="light"><span id="lblLight">Освещение</span> <span class="val" id="lightVal">62%</span></label>
+      <input type="range" id="light" min="0" max="100" value="62">
+    </div>
+
     <label class="check"><input type="checkbox" id="skip"> <span id="lblSkip">Пропускать строки</span></label>
 
     <div class="actions">
@@ -528,6 +537,7 @@ input[type=range]::-moz-range-thumb{
       size: 'Размер почерка',
       mess: 'Неидеальность',
       slant: 'Наклон',
+      light: 'Освещение',
       skip: 'Пропускать строки',
       reroll: 'Написать заново',
       download: 'Скачать PNG',
@@ -579,6 +589,7 @@ input[type=range]::-moz-range-thumb{
       size: 'Розмір почерку',
       mess: 'Неідеальність',
       slant: 'Нахил',
+      light: 'Освітлення',
       skip: 'Пропускати рядки',
       reroll: 'Написати заново',
       download: 'Завантажити PNG',
@@ -630,6 +641,7 @@ input[type=range]::-moz-range-thumb{
       size: 'Handwriting size',
       mess: 'Imperfection',
       slant: 'Slant',
+      light: 'Lighting',
       skip: 'Skip lines',
       reroll: 'Write again',
       download: 'Download PNG',
@@ -658,6 +670,7 @@ input[type=range]::-moz-range-thumb{
     size: document.getElementById('size'),
     mess: document.getElementById('mess'),
     slant: document.getElementById('slant'),
+    light: document.getElementById('light'),
     skip: document.getElementById('skip'),
     pages: document.getElementById('pages'),
     pagesCount: document.getElementById('pagesCount'),
@@ -665,6 +678,7 @@ input[type=range]::-moz-range-thumb{
     sizeVal: document.getElementById('sizeVal'),
     messVal: document.getElementById('messVal'),
     slantVal: document.getElementById('slantVal'),
+    lightVal: document.getElementById('lightVal'),
     brandTitle: document.getElementById('brandTitle'),
     brandSub: document.getElementById('brandSub'),
     lblText: document.getElementById('lblText'),
@@ -674,6 +688,7 @@ input[type=range]::-moz-range-thumb{
     lblSize: document.getElementById('lblSize'),
     lblMess: document.getElementById('lblMess'),
     lblSlant: document.getElementById('lblSlant'),
+    lblLight: document.getElementById('lblLight'),
     lblSkip: document.getElementById('lblSkip'),
     btnReroll: document.getElementById('btnReroll'),
     btnDownload: document.getElementById('btnDownload'),
@@ -801,6 +816,7 @@ input[type=range]::-moz-range-thumb{
     els.lblSize.textContent = tr.size;
     els.lblMess.textContent = tr.mess;
     els.lblSlant.textContent = tr.slant;
+    els.lblLight.textContent = tr.light;
     els.lblSkip.textContent = tr.skip;
     els.btnReroll.textContent = tr.reroll;
     els.btnDownload.textContent = tr.download;
@@ -843,6 +859,16 @@ input[type=range]::-moz-range-thumb{
     els.sizeVal.textContent = els.size.value + '%';
     els.messVal.textContent = els.mess.value;
     els.slantVal.textContent = els.slant.value + '°';
+    els.lightVal.textContent = els.light.value + '%';
+  }
+
+  function lightDim() {
+    return (100 - Number(els.light.value)) / 100 * 0.5;
+  }
+
+  function applyLighting() {
+    var stage = document.querySelector('.stage');
+    if (stage) stage.style.setProperty('--dim', lightDim().toFixed(3));
   }
 
   function updateCharCount() {
@@ -1279,16 +1305,23 @@ input[type=range]::-moz-range-thumb{
     vg.addColorStop(1, rgba(v, 0));
     c.fillStyle = vg; c.fillRect(W - L, 0, L, H);
 
-    var pw = 684;
+    cssRadial(c, 'screen', 0, 0, W * 0.78, H * 0.58, [
+      [0, 'rgba(255,238,208,.24)'], [0.5, 'rgba(255,238,208,.07)'], [1, 'rgba(255,238,208,0)']
+    ]);
+    cssLinear(c, 0, 0, W, H, 135, [
+      [0, 'rgba(0,0,0,0)'], [0.5, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.24)']
+    ], 'multiply');
+
+    var pw = H * 0.885 * 210 / 297;
     var ph = pw * 297 / 210;
     var sc = pw / 740;
     var r = 16 * sc;
-    var x0 = W / 2 - pw / 2;
-    var y0 = H / 2 - ph / 2 - 4;
+    var x0 = W * 0.035;
+    var y0 = H * 0.035;
 
     c.save();
     c.translate(x0 + pw / 2, y0 + ph / 2);
-    c.rotate(-1.6 * Math.PI / 180);
+    c.rotate(-1.1 * Math.PI / 180);
     x0 = -pw / 2;
     y0 = -ph / 2;
 
@@ -1357,10 +1390,16 @@ input[type=range]::-moz-range-thumb{
     c.stroke();
 
     c.restore();
+
+    var dim = lightDim();
+    if (dim > 0.001) {
+      c.fillStyle = 'rgba(9,5,2,' + dim.toFixed(3) + ')';
+      c.fillRect(0, 0, W, H);
+    }
   }
 
   function buildExportCanvas(pageCanvas, cb) {
-    var W = 1600, H = 1200;
+    var W = 1200, H = 1386;
     var out = document.createElement('canvas');
     out.width = W;
     out.height = H;
@@ -1462,12 +1501,23 @@ input[type=range]::-moz-range-thumb{
 
   function init() {
     loadSavedBg();
+    try {
+      var savedLight = localStorage.getItem('propisi-light');
+      if (savedLight !== null && !isNaN(Number(savedLight))) els.light.value = savedLight;
+    } catch (e) {}
     lastSample = els.text.value;
     applyLanguage('ru');
     applyBackground(currentBg);
+    applyLighting();
     applyStylePreset();
     updateLabels();
     updateCharCount();
+
+    els.light.addEventListener('input', function () {
+      updateLabels();
+      applyLighting();
+      try { localStorage.setItem('propisi-light', els.light.value); } catch (e) {}
+    });
 
     els.bgPicker.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('.bg-thumb') : null;
