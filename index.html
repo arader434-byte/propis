@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прописи — рукописный текст на листе</title>
+<!-- Текстуры столов: Poly Haven (polyhaven.com), лицензия CC0 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@400..700&family=Marck+Script&family=Neucha&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#11141b;
+  --panel:#1a1e29;
+  --card:#222838;
+  --line:rgba(255,255,255,.09);
+  --text:#eef1f8;
+  --muted:#8f99ad;
+  --accent:#7d8cff;
+  --accent2:#55c2ff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 800px at 85% -10%, rgba(91,108,255,.18), transparent 60%),
+    radial-gradient(900px 700px at -10% 110%, rgba(55,190,255,.12), transparent 55%),
+    var(--bg);
+}
+.app{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:100vh}
+
+.panel{
+  padding:22px 20px 28px;
+  background:linear-gradient(180deg, rgba(29,34,48,.96), rgba(21,25,36,.96));
+  border-right:1px solid var(--line);
+  height:100vh; overflow-y:auto; position:sticky; top:0;
+}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+.logo{
+  width:44px;height:44px;border-radius:13px;flex:none;
+  background:linear-gradient(135deg,#7d8cff,#55c2ff);
+  display:grid;place-items:center;font-size:23px;
+  box-shadow:0 8px 24px rgba(95,120,255,.35);
+}
+.brand-text{flex:1;min-width:0}
+.brand h1{font-size:18px;margin:0;letter-spacing:.2px;line-height:1.2}
+.sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.lang-switch{
+  display:inline-flex;padding:3px;gap:2px;flex:none;
+  background:var(--card);border:1px solid var(--line);border-radius:9px;
+}
+.lang-switch button{
+  border:0;background:transparent;color:var(--muted);font:inherit;
+  font-size:11px;font-weight:700;letter-spacing:.04em;
+  padding:4px 7px;border-radius:6px;cursor:pointer;
+  transition:color .15s, background .15s;
+}
+.lang-switch button:hover:not(.active){color:var(--text)}
+.lang-switch button.active{background:linear-gradient(135deg,#7d8cff,#55c2ff);color:#0c1020}
+
+.field{margin-bottom:16px}
+.field > label,.field-label{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--muted);margin-bottom:7px;font-weight:600;
+}
+.val{color:var(--text);text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+
+textarea,select{
+  width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+textarea{resize:vertical;min-height:126px;line-height:1.5}
+textarea:focus,select:focus{border-color:rgba(125,140,255,.85);box-shadow:0 0 0 3px rgba(125,140,255,.18)}
+select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f99ad' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+select option{background:#1d2230;color:#eef1f8}
+
+.ink-row{display:flex;gap:10px;align-items:center}
+.ink-row select{flex:1}
+.ink-dot{
+  width:26px;height:26px;border-radius:50%;flex:none;
+  border:2px solid rgba(255,255,255,.25);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.08), 0 3px 10px rgba(0,0,0,.35);
+  transition:background .2s;
+}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;
+  background:transparent;cursor:pointer;margin:0;display:block;
+}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.85;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;margin-top:-6px;border:3px solid #6f7dff;
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+input[type=range]::-moz-range-track{
+  height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.85;
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;background:#fff;
+  border:3px solid #6f7dff;box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+
+.check{
+  display:flex;align-items:center;gap:10px;font-size:14px;color:#d9deea;
+  cursor:pointer;user-select:none;padding:4px 0;margin-bottom:4px;
+}
+.check input{
+  appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:5px;
+  border:1.5px solid rgba(255,255,255,.25);background:var(--card);
+  display:grid;place-items:center;cursor:pointer;margin:0;flex:none;
+  transition:background .15s,border-color .15s;
+}
+.check input:checked{background:linear-gradient(135deg,#7d8cff,#55c2ff);border-color:transparent}
+.check input:checked::after{
+  content:"";width:9px;height:5px;
+  border-left:2px solid #0c1020;border-bottom:2px solid #0c1020;
+  transform:rotate(-45deg) translate(1px,-1px);
+}
+
+.actions{display:grid;gap:10px;margin-top:18px}
+.btn{
+  width:100%;border:none;border-radius:11px;padding:12px 14px;
+  font:inherit;font-weight:600;font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .08s, filter .15s, border-color .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{
+  background:linear-gradient(135deg,#7d8cff,#55c2ff);color:#0c1020;
+  box-shadow:0 10px 26px rgba(95,130,255,.32);
+}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:rgba(125,140,255,.5)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.divider{height:1px;background:var(--line);margin:18px 0 14px}
+.note{font-size:11.5px;line-height:1.55;color:#778196}
+
+.bg-picker{display:grid;gap:14px}
+.bg-cat-title{font-size:12.5px;font-weight:600;color:#e3e7f0;line-height:1.3}
+.bg-cat-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.bg-thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 7px;margin-top:8px}
+.bg-thumb{
+  display:flex;flex-direction:column;gap:5px;padding:0;border:0;margin:0;
+  background:transparent;color:var(--muted);font:inherit;font-size:10px;
+  line-height:1.22;text-align:center;cursor:pointer;
+}
+.bg-thumb .thumb-img{
+  display:block;width:100%;aspect-ratio:4/3;border-radius:8px;background-color:#3a2a1c;
+  background-size:cover;background-position:center;
+  border:2px solid transparent;
+  box-shadow:0 3px 9px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.08);
+  transition:border-color .15s, transform .12s, box-shadow .15s;
+}
+.bg-thumb:hover .thumb-img{transform:translateY(-1px);border-color:rgba(255,255,255,.28)}
+.bg-thumb.selected .thumb-img{
+  border-color:#8f9bff;
+  box-shadow:0 0 0 2px rgba(125,140,255,.32), 0 5px 14px rgba(0,0,0,.45);
+}
+.bg-thumb.selected{color:var(--text)}
+.bg-thumb:focus-visible{outline:none}
+.bg-thumb:focus-visible .thumb-img{border-color:#55c2ff}
+
+.stage{
+  --page-hi:rgba(255,230,180,.32);
+  --page-lo:rgba(74,40,10,.17);
+  --page-glow:rgba(255,238,204,.20);
+  --ui-on-desk:rgba(255,240,220,.82);
+  --ui-on-desk-strong:#fff6e6;
+  --ui-shadow:0 1px 5px rgba(0,0,0,.6);
+  padding:38px 30px 110px;min-width:0;position:relative;
+  background-color:#4f3521;
+  background-image:var(--desk-bg, linear-gradient(135deg,#8a623f 0%,#5a3a22 55%,#2b190c 100%));
+  background-size:cover;background-position:center;background-attachment:fixed;
+  box-shadow:inset 0 0 160px rgba(8,3,0,.38);
+  transition:background-color .3s;
+}
+.stage[data-tone="light"]{
+  --page-hi:rgba(255,246,228,.24);
+  --page-lo:rgba(70,58,44,.15);
+  --page-glow:rgba(255,250,240,.18);
+  --ui-on-desk:rgba(48,42,34,.82);
+  --ui-on-desk-strong:#221c15;
+  --ui-shadow:0 1px 0 rgba(255,255,255,.5);
+  box-shadow:inset 0 0 130px rgba(40,25,10,.16);
+}
+.stage[data-tone="dark"]{
+  --page-hi:rgba(255,214,160,.26);
+  --page-lo:rgba(14,7,2,.34);
+  --page-glow:rgba(255,222,178,.15);
+  box-shadow:inset 0 0 170px rgba(0,0,0,.5);
+}
+.stage[data-tone="neutral"]{
+  --page-hi:rgba(255,255,255,.30);
+  --page-lo:rgba(35,42,54,.11);
+  --page-glow:rgba(255,255,255,.28);
+  --ui-on-desk:rgba(52,58,70,.82);
+  --ui-on-desk-strong:#1d2330;
+  --ui-shadow:0 1px 0 rgba(255,255,255,.6);
+  box-shadow:inset 0 0 130px rgba(0,0,0,.10);
+}
+.stage-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.pages-count{font-size:13px;color:var(--ui-on-desk);text-shadow:var(--ui-shadow)}
+.pages-count b{color:var(--ui-on-desk-strong)}
+.hint{font-size:12px;color:var(--ui-on-desk);opacity:.88;text-shadow:var(--ui-shadow)}
+
+.pages{display:flex;flex-direction:column;align-items:center;gap:66px;padding:4px 0 30px}
+.page{position:relative;width:min(100%,740px);margin:0;isolation:isolate}
+
+.notebook{
+  position:relative;border-radius:16px;background:#f7f3e8;
+  transform:rotate(-1.6deg) perspective(1700px) rotateY(-1deg) rotateX(.5deg);
+  transform-origin:50% 60%;
+  box-shadow:
+    1px 1.5px 0 rgba(255,253,247,.95),
+    2.5px 3px 0 #ebe4d4,
+    4px 4.5px 0 #f4eee1,
+    5.5px 6px 0 #e3dbc9,
+    7px 7.5px 0 #efe8da,
+    8.5px 9px 0 #d8cfbc,
+    10px 10.5px 0 #e8e1d1,
+    12px 12.5px 0 #5d7696,
+    13px 13.5px 0 #465d7b,
+    0 16px 22px -8px rgba(10,5,0,.5),
+    14px 42px 55px -16px rgba(10,5,0,.6),
+    34px 78px 110px -30px rgba(6,3,0,.7);
+}
+.page:nth-child(even) .notebook{
+  transform:rotate(1.3deg) perspective(1700px) rotateY(.9deg) rotateX(.4deg);
+}
+.sheet{position:relative;border-radius:16px;overflow:hidden;background:#fbfbf5;isolation:isolate}
+.sheet canvas{display:block;width:100%;height:auto}
+.sheet::after{
+  content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(95% 65% at 20% 3%, var(--page-hi), rgba(255,255,255,0) 64%),
+    linear-gradient(90deg, rgba(70,45,18,.13) 0%, rgba(70,45,18,.03) 1.6%, rgba(255,255,255,.05) 4%, rgba(255,255,255,0) 10%),
+    linear-gradient(155deg, rgba(255,255,255,0) 55%, var(--page-lo) 100%);
+  mix-blend-mode:multiply;
+  box-shadow:
+    inset 0 0 0 1px rgba(80,60,35,.10),
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 -2px 6px rgba(70,45,20,.10),
+    inset 0 0 90px rgba(75,45,15,.10);
+}
+.sheet::before{
+  content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:3;
+  background:radial-gradient(70% 45% at 16% 0%, var(--page-glow), rgba(255,255,255,0) 70%);
+  mix-blend-mode:screen;
+}
+.page figcaption{
+  position:absolute;left:50%;bottom:-32px;transform:translateX(-50%);
+  font-size:12px;color:var(--ui-on-desk);white-space:nowrap;
+  text-shadow:var(--ui-shadow);z-index:2;
+}
+
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .panel{height:auto;position:static;border-right:none;border-bottom:1px solid var(--line)}
+  .stage{padding:22px 14px 70px;background-attachment:scroll}
+  .page{width:min(100%,740px)}
+}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .panel,.stage-top{display:none!important}
+  .app{display:block}
+  .stage{padding:0;background:#fff!important;box-shadow:none!important}
+  .pages{display:block;gap:0;padding:0}
+  .page{width:210mm;margin:0;page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  .notebook{transform:none!important;box-shadow:none!important;border-radius:0!important;background:#fff!important}
+  .sheet{border-radius:0!important}
+  .sheet::before,.sheet::after{display:none!important}
+  .sheet canvas{border-radius:0!important}
+  .page figcaption{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <div class="brand">
+      <div class="logo">✍</div>
+      <div class="brand-text">
+        <h1 id="brandTitle">Прописи</h1>
+        <div class="sub" id="brandSub">Рукописный текст на листе</div>
+      </div>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Язык">
+        <button type="button" data-lang="ru" class="active" aria-pressed="true">RU</button>
+        <button type="button" data-lang="uk" aria-pressed="false">UA</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="text"><span id="lblText">Текст</span> <span class="val" id="charCount"></span></label>
+      <textarea id="text" spellcheck="false">Привет! Это пример рукописного текста.
+
+Попробуй поменять лист, почерк, наклон и цвет чернил — страница сразу перерисуется. Каждая буква немного дрожит и «плывёт», поэтому текст выглядит как настоящий, написанный от руки.
+
+Если текст не поместится на один лист, появятся новые страницы. Можно скачать страницы в PNG или сразу отправить их на печать в PDF.</textarea>
+    </div>
+
+    <div class="field">
+      <label for="paper" id="lblPaper">Лист</label>
+      <select id="paper">
+        <option value="slant">Тетрадь в линейку (косая)</option>
+        <option value="ruled">Тетрадь в линейку (прямая)</option>
+        <option value="grid" selected>Тетрадь в клетку</option>
+        <option value="a4">Лист A4 (чистый)</option>
+        <option value="a4ruled">Лист A4 в линейку</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label id="lblDesk">Стол и фон</label>
+      <div class="bg-picker" id="bgPicker"></div>
+    </div>
+
+    <div class="field">
+      <label for="style" id="lblStyle">Почерк</label>
+      <select id="style"></select>
+    </div>
+
+    <div class="field">
+      <label for="ink" id="lblInk">Чернила</label>
+      <div class="ink-row">
+        <select id="ink"></select>
+        <span class="ink-dot" id="inkDot"></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="size"><span id="lblSize">Размер почерка</span> <span class="val" id="sizeVal">100%</span></label>
+      <input type="range" id="size" min="70" max="145" value="100">
+    </div>
+
+    <div class="field">
+      <label for="mess"><span id="lblMess">Неидеальность</span> <span class="val" id="messVal">60</span></label>
+      <input type="range" id="mess" min="0" max="100" value="60">
+    </div>
+
+    <div class="field">
+      <label for="slant"><span id="lblSlant">Наклон</span> <span class="val" id="slantVal">12°</span></label>
+      <input type="range" id="slant" min="0" max="28" value="12">
+    </div>
+
+    <label class="check"><input type="checkbox" id="skip"> <span id="lblSkip">Пропускать строки</span></label>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnReroll">Написать заново</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnDownload">Скачать PNG</button>
+        <button class="btn btn-ghost" id="btnPrint">Печать / PDF</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="note" id="note">Каждое нажатие «Написать заново» заново раскидывает дрожание букв, наклон и посадку строк. Шрифты подгружаются из интернета, без сети используются системные рукописные.</div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-top">
+      <div class="pages-count" id="pagesCount">Страниц: <b>1</b></div>
+      <div class="hint" id="hint">«Написать заново» — другая вариация почерка</div>
+    </div>
+    <div class="pages" id="pages"></div>
+  </main>
+</div>
+
+<script src="assets/desks.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MM = 8;                 // пикселей на миллиметр
+  var PAGE_W = 210;           // мм (A4)
+  var PAGE_H = 297;
+  var rnd = Math.random;
+  function rs() { return rnd() * 2 - 1; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function clamp255(v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
+
+  var FONTS = {
+    marck:  { family: '"Marck Script", "Segoe Script", cursive' },
+    caveat: { family: '"Caveat", "Segoe Script", cursive' },
+    bad:    { family: '"Bad Script", "Segoe Print", cursive' },
+    neucha: { family: '"Neucha", "Comic Sans MS", cursive' }
+  };
+
+  var STYLES = {
+    school:  { font: 'marck',  weight: 400, size: 6.2, slant: 4,  mess: 0.45, spacing: 1.00 },
+    fast:    { font: 'caveat', weight: 500, size: 6.6, slant: 12, mess: 0.75, spacing: 0.96 },
+    kid:     { font: 'caveat', weight: 600, size: 7.8, slant: 8,  mess: 1.00, spacing: 1.03 },
+    teacher: { font: 'bad',    weight: 400, size: 6.4, slant: 6,  mess: 0.50, spacing: 1.02 },
+    messy:   { font: 'caveat', weight: 400, size: 6.7, slant: 15, mess: 1.30, spacing: 0.97 },
+    callig:  { font: 'marck',  weight: 400, size: 6.4, slant: 2,  mess: 0.25, spacing: 1.02 },
+    quirky:  { font: 'neucha', weight: 400, size: 6.2, slant: 9,  mess: 0.85, spacing: 1.00 }
+  };
+
+  var INKS = {
+    blue:     { rgb: [31, 64, 158],  alpha: 0.94 },
+    darkblue: { rgb: [20, 34, 92],   alpha: 0.96 },
+    black:    { rgb: [24, 25, 30],   alpha: 0.93 },
+    pencil:   { rgb: [68, 70, 78],   alpha: 0.62, grain: true },
+    red:      { rgb: [176, 38, 44],  alpha: 0.93 },
+    green:    { rgb: [24, 110, 62],  alpha: 0.92 },
+    purple:   { rgb: [92, 44, 140],  alpha: 0.92 }
+  };
+
+  var BACKGROUNDS = {
+    oak:        { file: 'assets/desk-oak.jpg',        tone: 'warm' },
+    birch:      { file: 'assets/desk-birch.jpg',      tone: 'warm' },
+    honey:      { file: 'assets/desk-honey.jpg',      tone: 'warm' },
+    whitewash:  { file: 'assets/desk-whitewash.jpg',  tone: 'light' },
+    walnut:     { file: 'assets/desk-walnut.jpg',     tone: 'dark' },
+    darkplanks: { file: 'assets/desk-darkplanks.jpg', tone: 'dark' },
+    aged:       { file: 'assets/desk-aged.jpg',       tone: 'dark' },
+    redwood:    { file: 'assets/desk-redwood.jpg',    tone: 'dark' },
+    white:      { file: 'assets/desk-white.jpg',      tone: 'neutral' },
+    whiteoak:   { file: 'assets/desk-whiteoak.jpg',   tone: 'warm' }
+  };
+
+  var BG_CATS = [
+    { id: 'light', items: ['oak', 'birch', 'honey', 'whitewash'] },
+    { id: 'dark',  items: ['walnut', 'darkplanks', 'aged', 'redwood'] },
+    { id: 'white', items: ['white', 'whiteoak'] }
+  ];
+
+  var DESK_I18N = {
+    ru: {
+      label: 'Стол и фон',
+      cats: {
+        light: { title: 'Светлое дерево', sub: 'Классический письменный стол' },
+        dark:  { title: 'Тёмное дерево и фактурная столешница', sub: 'Подойдёт, если нужно, чтобы белая страница тетради чётко контрастировала со столом.' },
+        white: { title: 'Белый и светлый минималистичный стол', sub: 'Лёгкий современный вид для белых листов.' }
+      },
+      items: {
+        oak: 'Светлый дуб', birch: 'Берёза', honey: 'Медовое дерево', whitewash: 'Белёные доски',
+        walnut: 'Тёмный орех', darkplanks: 'Тёмные доски', aged: 'Старая древесина', redwood: 'Красное дерево',
+        white: 'Белая матовая', whiteoak: 'Белый дуб'
+      }
+    },
+    uk: {
+      label: 'Стіл і фон',
+      cats: {
+        light: { title: 'Світле дерево', sub: 'Класичний письмовий стіл' },
+        dark:  { title: 'Темне дерево та фактурна стільниця', sub: 'Пасує, якщо біла сторінка зошита має чітко контрастувати зі столом.' },
+        white: { title: 'Білий і світлий мінімалістичний стіл', sub: 'Легкий сучасний вигляд для білих аркушів.' }
+      },
+      items: {
+        oak: 'Світлий дуб', birch: 'Береза', honey: 'Медове дерево', whitewash: 'Білені дошки',
+        walnut: 'Темний горіх', darkplanks: 'Темні дошки', aged: 'Стара деревина', redwood: 'Червоне дерево',
+        white: 'Біла матова', whiteoak: 'Білий дуб'
+      }
+    },
+    en: {
+      label: 'Desk & background',
+      cats: {
+        light: { title: 'Light wood', sub: 'Classic writing desk' },
+        dark:  { title: 'Dark wood & textured tabletop', sub: 'Great when white notebook pages should contrast clearly with the desk.' },
+        white: { title: 'White & light minimalist desk', sub: 'A clean modern look for white sheets.' }
+      },
+      items: {
+        oak: 'Light oak', birch: 'Birch', honey: 'Honey wood', whitewash: 'Whitewashed planks',
+        walnut: 'Dark walnut', darkplanks: 'Dark planks', aged: 'Aged wood', redwood: 'Red wood',
+        white: 'Matte white', whiteoak: 'White oak'
+      }
+    }
+  };
+
+  var currentBg = 'oak';
+
+  var I18N = {
+    ru: {
+      htmlLang: 'ru',
+      title: 'Прописи — рукописный текст на листе',
+      brand: 'Прописи',
+      sub: 'Рукописный текст на листе',
+      text: 'Текст',
+      chars: function (n) { return n + ' зн.'; },
+      paper: 'Лист',
+      papers: {
+        slant: 'Тетрадь в линейку (косая)',
+        ruled: 'Тетрадь в линейку (прямая)',
+        grid: 'Тетрадь в клетку',
+        a4: 'Лист A4 (чистый)',
+        a4ruled: 'Лист A4 в линейку'
+      },
+      style: 'Почерк',
+      styles: {
+        school: 'Школьный аккуратный',
+        fast: 'Быстрый конспект',
+        kid: 'Крупный детский',
+        teacher: 'Мелкий учительский',
+        messy: 'Небрежный',
+        callig: 'Почти каллиграфический',
+        quirky: 'Чудаковатый'
+      },
+      ink: 'Чернила',
+      inks: {
+        blue: 'Синяя ручка',
+        darkblue: 'Тёмно-синяя гелевая',
+        black: 'Чёрная ручка',
+        pencil: 'Карандаш',
+        red: 'Красная ручка',
+        green: 'Зелёная ручка',
+        purple: 'Фиолетовая ручка'
+      },
+      size: 'Размер почерка',
+      mess: 'Неидеальность',
+      slant: 'Наклон',
+      skip: 'Пропускать строки',
+      reroll: 'Написать заново',
+      download: 'Скачать PNG',
+      print: 'Печать / PDF',
+      pages: 'Страниц:',
+      hint: '«Написать заново» — другая вариация почерка',
+      caption: function (n, total) { return 'Страница ' + n + ' из ' + total; },
+      note: 'Каждое нажатие «Написать заново» заново раскидывает дрожание букв, наклон и посадку строк. Шрифты подгружаются из интернета, без сети используются системные рукописные.',
+      popupBlocked: 'Разрешите всплывающие окна, чтобы открыть версию для печати.',
+      printTitle: 'Прописи',
+      filePrefix: 'propisi-stranica-',
+      sample: "Привет! Это пример рукописного текста.\n\nПопробуй поменять лист, почерк, наклон и цвет чернил — страница сразу перерисуется. Каждая буква немного дрожит и «плывёт», поэтому текст выглядит как настоящий, написанный от руки.\n\nЕсли текст не поместится на один лист, появятся новые страницы. Можно скачать страницы в PNG или сразу отправить их на печать в PDF."
+    },
+    uk: {
+      htmlLang: 'uk',
+      title: 'Прописи — рукописний текст на аркуші',
+      brand: 'Прописи',
+      sub: 'Рукописний текст на аркуші',
+      text: 'Текст',
+      chars: function (n) { return n + ' симв.'; },
+      paper: 'Аркуш',
+      papers: {
+        slant: 'Зошит у косу лінійку',
+        ruled: 'Зошит у лінійку',
+        grid: 'Зошит у клітинку',
+        a4: 'Аркуш A4 (чистий)',
+        a4ruled: 'Аркуш A4 у лінійку'
+      },
+      style: 'Почерк',
+      styles: {
+        school: 'Шкільний охайний',
+        fast: 'Швидкий конспект',
+        kid: 'Великий дитячий',
+        teacher: 'Дрібний учительський',
+        messy: 'Недбалий',
+        callig: 'Майже каліграфічний',
+        quirky: 'Дивакуватий'
+      },
+      ink: 'Чорнило',
+      inks: {
+        blue: 'Синя ручка',
+        darkblue: 'Темно-синя гелева',
+        black: 'Чорна ручка',
+        pencil: 'Олівець',
+        red: 'Червона ручка',
+        green: 'Зелена ручка',
+        purple: 'Фіолетова ручка'
+      },
+      size: 'Розмір почерку',
+      mess: 'Неідеальність',
+      slant: 'Нахил',
+      skip: 'Пропускати рядки',
+      reroll: 'Написати заново',
+      download: 'Завантажити PNG',
+      print: 'Друк / PDF',
+      pages: 'Сторінок:',
+      hint: '«Написати заново» — інша варіація почерку',
+      caption: function (n, total) { return 'Сторінка ' + n + ' з ' + total; },
+      note: 'Кожне натискання «Написати заново» заново розкидає тремтіння літер, нахил і посадку рядків. Шрифти підвантажуються з інтернету, без мережі використовуються системні рукописні.',
+      popupBlocked: 'Дозвольте спливаючі вікна, щоб відкрити версію для друку.',
+      printTitle: 'Прописи',
+      filePrefix: 'propysy-storinka-',
+      sample: "Привіт! Це приклад рукописного тексту.\n\nСпробуй змінити аркуш, почерк, нахил і колір чорнила — сторінка одразу перемалюється. Кожна літера трохи тремтить і «пливе», тому текст виглядає як справжній, написаний від руки.\n\nЯкщо текст не поміститься на один аркуш, з'являться нові сторінки. Можна завантажити сторінки в PNG або одразу надіслати їх на друк у PDF."
+    },
+    en: {
+      htmlLang: 'en',
+      title: 'Penmanship — handwritten text on paper',
+      brand: 'Penmanship',
+      sub: 'Handwritten text on paper',
+      text: 'Text',
+      chars: function (n) { return n + ' chars'; },
+      paper: 'Paper',
+      papers: {
+        slant: 'Lined notebook (slanted guides)',
+        ruled: 'Lined notebook',
+        grid: 'Grid notebook',
+        a4: 'A4 sheet (blank)',
+        a4ruled: 'A4 sheet (lined)'
+      },
+      style: 'Handwriting',
+      styles: {
+        school: 'Neat school',
+        fast: 'Fast notes',
+        kid: 'Big childish',
+        teacher: 'Small teacher\'s',
+        messy: 'Sloppy',
+        callig: 'Almost calligraphy',
+        quirky: 'Quirky'
+      },
+      ink: 'Ink',
+      inks: {
+        blue: 'Blue pen',
+        darkblue: 'Dark blue gel pen',
+        black: 'Black pen',
+        pencil: 'Pencil',
+        red: 'Red pen',
+        green: 'Green pen',
+        purple: 'Purple pen'
+      },
+      size: 'Handwriting size',
+      mess: 'Imperfection',
+      slant: 'Slant',
+      skip: 'Skip lines',
+      reroll: 'Write again',
+      download: 'Download PNG',
+      print: 'Print / PDF',
+      pages: 'Pages:',
+      hint: '“Write again” gives a new handwriting variation',
+      caption: function (n, total) { return 'Page ' + n + ' of ' + total; },
+      note: 'Every click on “Write again” reshuffles letter wobble, slant and line placement. Fonts are loaded from the internet; offline, system handwriting fonts are used.',
+      popupBlocked: 'Allow pop-ups to open the print version.',
+      printTitle: 'Penmanship',
+      filePrefix: 'penmanship-page-',
+      sample: "Hello! This is an example of handwritten text.\n\nTry changing the paper, handwriting style, slant and ink color — the page redraws instantly. Every letter wobbles slightly and drifts, so the text looks genuinely written by hand.\n\nIf the text doesn't fit on one sheet, new pages will appear. You can download the pages as PNG or send them straight to print as PDF."
+    }
+  };
+
+  var LANG = 'ru';
+  var lastSample = '';
+  function T() { return I18N[LANG]; }
+
+  var els = {
+    text: document.getElementById('text'),
+    paper: document.getElementById('paper'),
+    style: document.getElementById('style'),
+    ink: document.getElementById('ink'),
+    inkDot: document.getElementById('inkDot'),
+    size: document.getElementById('size'),
+    mess: document.getElementById('mess'),
+    slant: document.getElementById('slant'),
+    skip: document.getElementById('skip'),
+    pages: document.getElementById('pages'),
+    pagesCount: document.getElementById('pagesCount'),
+    charCount: document.getElementById('charCount'),
+    sizeVal: document.getElementById('sizeVal'),
+    messVal: document.getElementById('messVal'),
+    slantVal: document.getElementById('slantVal'),
+    brandTitle: document.getElementById('brandTitle'),
+    brandSub: document.getElementById('brandSub'),
+    lblText: document.getElementById('lblText'),
+    lblPaper: document.getElementById('lblPaper'),
+    lblStyle: document.getElementById('lblStyle'),
+    lblInk: document.getElementById('lblInk'),
+    lblSize: document.getElementById('lblSize'),
+    lblMess: document.getElementById('lblMess'),
+    lblSlant: document.getElementById('lblSlant'),
+    lblSkip: document.getElementById('lblSkip'),
+    btnReroll: document.getElementById('btnReroll'),
+    btnDownload: document.getElementById('btnDownload'),
+    btnPrint: document.getElementById('btnPrint'),
+    note: document.getElementById('note'),
+    hint: document.getElementById('hint'),
+    langSwitch: document.getElementById('langSwitch'),
+    lblDesk: document.getElementById('lblDesk'),
+    bgPicker: document.getElementById('bgPicker')
+  };
+
+  function bgLabel(lang) {
+    return DESK_I18N[lang] || DESK_I18N.ru;
+  }
+
+  function renderBgPicker() {
+    var d = bgLabel(LANG);
+    els.bgPicker.innerHTML = '';
+
+    BG_CATS.forEach(function (cat) {
+      var block = document.createElement('div');
+      block.className = 'bg-cat';
+
+      var title = document.createElement('div');
+      title.className = 'bg-cat-title';
+      title.textContent = d.cats[cat.id].title;
+      block.appendChild(title);
+
+      var sub = document.createElement('div');
+      sub.className = 'bg-cat-sub';
+      sub.textContent = d.cats[cat.id].sub;
+      block.appendChild(sub);
+
+      var thumbs = document.createElement('div');
+      thumbs.className = 'bg-thumbs';
+
+      cat.items.forEach(function (id) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bg-thumb' + (id === currentBg ? ' selected' : '');
+        btn.setAttribute('data-bg', id);
+        btn.setAttribute('aria-pressed', id === currentBg ? 'true' : 'false');
+        btn.title = d.items[id];
+
+        var img = document.createElement('span');
+        img.className = 'thumb-img';
+        img.style.backgroundImage = 'url("' + BACKGROUNDS[id].file + '")';
+
+        var cap = document.createElement('span');
+        cap.className = 'thumb-cap';
+        cap.textContent = d.items[id];
+
+        btn.appendChild(img);
+        btn.appendChild(cap);
+        thumbs.appendChild(btn);
+      });
+
+      block.appendChild(thumbs);
+      els.bgPicker.appendChild(block);
+    });
+  }
+
+  function loadSavedBg() {
+    try {
+      var saved = localStorage.getItem('propisi-bg');
+      if (saved && BACKGROUNDS[saved]) currentBg = saved;
+    } catch (e) {}
+  }
+
+  function applyBackground(id) {
+    if (!BACKGROUNDS[id]) id = 'oak';
+    currentBg = id;
+    var bg = BACKGROUNDS[id];
+    var stage = document.querySelector('.stage');
+    if (stage) {
+      stage.style.setProperty('--desk-bg', 'url("' + bg.file + '")');
+      stage.setAttribute('data-tone', bg.tone || 'warm');
+    }
+    Array.prototype.forEach.call(els.bgPicker.querySelectorAll('.bg-thumb'), function (btn) {
+      var sel = btn.getAttribute('data-bg') === id;
+      btn.classList.toggle('selected', sel);
+      btn.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    });
+    try { localStorage.setItem('propisi-bg', id); } catch (e) {}
+  }
+
+  function rebuildOptions() {
+    var tr = T();
+
+    var curStyle = els.style.value || 'school';
+    els.style.innerHTML = '';
+    Object.keys(STYLES).forEach(function (key) {
+      var o = document.createElement('option');
+      o.value = key;
+      o.textContent = tr.styles[key];
+      if (key === curStyle) o.selected = true;
+      els.style.appendChild(o);
+    });
+
+    var curInk = els.ink.value || 'blue';
+    els.ink.innerHTML = '';
+    Object.keys(INKS).forEach(function (key) {
+      var o = document.createElement('option');
+      o.value = key;
+      o.textContent = tr.inks[key];
+      if (key === curInk) o.selected = true;
+      els.ink.appendChild(o);
+    });
+  }
+
+  function applyLanguage(lang) {
+    if (!I18N[lang]) lang = 'ru';
+    LANG = lang;
+    var tr = I18N[lang];
+
+    document.documentElement.lang = tr.htmlLang;
+    document.title = tr.title;
+
+    els.brandTitle.textContent = tr.brand;
+    els.brandSub.textContent = tr.sub;
+    els.lblText.textContent = tr.text;
+    els.lblPaper.textContent = tr.paper;
+    els.lblStyle.textContent = tr.style;
+    els.lblInk.textContent = tr.ink;
+    els.lblSize.textContent = tr.size;
+    els.lblMess.textContent = tr.mess;
+    els.lblSlant.textContent = tr.slant;
+    els.lblSkip.textContent = tr.skip;
+    els.btnReroll.textContent = tr.reroll;
+    els.btnDownload.textContent = tr.download;
+    els.btnPrint.textContent = tr.print;
+    els.note.textContent = tr.note;
+    els.hint.textContent = tr.hint;
+    els.lblDesk.textContent = bgLabel(lang).label;
+
+    Array.prototype.forEach.call(els.paper.options, function (opt) {
+      var label = tr.papers[opt.value];
+      if (label) opt.textContent = label;
+    });
+
+    rebuildOptions();
+    renderBgPicker();
+
+    var cur = els.text.value;
+    if (!cur.trim() || cur === lastSample) {
+      els.text.value = tr.sample;
+    }
+    lastSample = tr.sample;
+
+    Array.prototype.forEach.call(els.langSwitch.querySelectorAll('button'), function (btn) {
+      var active = btn.getAttribute('data-lang') === lang;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    updateInkDot();
+    updateLabels();
+    updateCharCount();
+  }
+
+  function updateInkDot() {
+    var ink = INKS[els.ink.value];
+    els.inkDot.style.background = 'rgb(' + ink.rgb.join(',') + ')';
+  }
+
+  function updateLabels() {
+    els.sizeVal.textContent = els.size.value + '%';
+    els.messVal.textContent = els.mess.value;
+    els.slantVal.textContent = els.slant.value + '°';
+  }
+
+  function updateCharCount() {
+    var n = els.text.value.length;
+    els.charCount.textContent = n ? T().chars(n) : '';
+  }
+
+  function getGeometry(paper, style, sizeMm, skip) {
+    var geo = {
+      paper: paper,
+      baselines: [],
+      leftText: 24,
+      rightEdge: 195,
+      ruleTop: null
+    };
+    var mult = skip ? 2 : 1;
+
+    if (paper === 'slant' || paper === 'ruled') {
+      var rule = 8;
+      geo.ruleTop = 14;
+      for (var y = 14 + rule; y <= PAGE_H - 16 + 0.001; y += rule * mult) geo.baselines.push(y);
+      geo.leftText = 24;
+      geo.rightEdge = 195;
+    } else if (paper === 'grid') {
+      var cell = 5;
+      var step = Math.max(10, Math.ceil((sizeMm * 1.5) / cell) * cell) * mult;
+      for (var y2 = 20; y2 <= PAGE_H - 15 + 0.001; y2 += step) geo.baselines.push(y2);
+      geo.leftText = 16;
+      geo.rightEdge = 196;
+    } else if (paper === 'a4ruled') {
+      var rule2 = 8;
+      geo.ruleTop = 18;
+      for (var y3 = 18 + rule2; y3 <= PAGE_H - 16 + 0.001; y3 += rule2 * mult) geo.baselines.push(y3);
+      geo.leftText = 23;
+      geo.rightEdge = 191;
+    } else {
+      var step2 = sizeMm * 1.72;
+      for (var y4 = 25 + sizeMm * 0.9; y4 <= PAGE_H - 22 + 0.001; y4 += step2) geo.baselines.push(y4);
+      geo.leftText = 26;
+      geo.rightEdge = 191;
+    }
+    return geo;
+  }
+
+  function wrapText(rawText, ctx, font, availPx, style, sizePx) {
+    ctx.font = font;
+    var spaceBase = Math.max(ctx.measureText(' ').width, sizePx * 0.27) * style.spacing;
+    var cache = new Map();
+    function charW(ch) {
+      var w = cache.get(ch);
+      if (w === undefined) { w = ctx.measureText(ch).width; cache.set(ch, w); }
+      return w;
+    }
+    function wordW(word) {
+      var w = 0;
+      for (var ch of word) w += charW(ch);
+      return w;
+    }
+
+    var lines = [];
+    var paragraphs = rawText.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
+
+    paragraphs.forEach(function (para) {
+      var words = para.split(/[ \t]+/).filter(Boolean);
+      if (!words.length) { lines.push({ empty: true }); return; }
+
+      var cur = [];
+      var curW = 0;
+
+      words.forEach(function (word) {
+        var w = wordW(word);
+
+        if (w > availPx) {
+          if (cur.length) { lines.push({ words: cur }); cur = []; curW = 0; }
+          var chunk = '';
+          var chunkW = 0;
+          for (var ch of word) {
+            var cw = charW(ch);
+            if (chunkW + cw > availPx && chunk) {
+              lines.push({ words: [chunk] });
+              chunk = '';
+              chunkW = 0;
+            }
+            chunk += ch;
+            chunkW += cw;
+          }
+          if (chunk) { cur = [chunk]; curW = chunkW; }
+          return;
+        }
+
+        var addW = (cur.length ? spaceBase : 0) + w;
+        if (cur.length && curW + addW > availPx) {
+          lines.push({ words: cur });
+          cur = [word];
+          curW = w;
+        } else {
+          cur.push(word);
+          curW += addW;
+        }
+      });
+
+      if (cur.length) lines.push({ words: cur });
+    });
+
+    return lines;
+  }
+
+  var noiseCanvas = null;
+  function getNoiseCanvas() {
+    if (noiseCanvas) return noiseCanvas;
+    var n = document.createElement('canvas');
+    n.width = 220;
+    n.height = 220;
+    var c = n.getContext('2d');
+    var img = c.createImageData(n.width, n.height);
+    for (var i = 0; i < img.data.length; i += 4) {
+      var v = 90 + rnd() * 120;
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+      img.data[i + 3] = rnd() * 20;
+    }
+    c.putImageData(img, 0, 0);
+    noiseCanvas = n;
+    return n;
+  }
+
+  function drawPaper(ctx, geo, paper) {
+    var W = PAGE_W * MM;
+    var H = PAGE_H * MM;
+
+    var baseColors = {
+      slant: '#fbfbf5',
+      ruled: '#fbfbf5',
+      grid: '#fbfcf8',
+      a4: '#ffffff',
+      a4ruled: '#fdfdfb'
+    };
+    ctx.fillStyle = baseColors[paper] || '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    function line(x1, y1, x2, y2, color, wmm) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = wmm * MM;
+      ctx.beginPath();
+      ctx.moveTo(x1 * MM, y1 * MM);
+      ctx.lineTo(x2 * MM, y2 * MM);
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+
+    if (paper === 'slant' || paper === 'ruled' || paper === 'a4ruled') {
+      var hColor = paper === 'a4ruled' ? 'rgba(135,158,196,.62)' : 'rgba(105,147,208,.78)';
+      for (var y = geo.ruleTop; y <= PAGE_H - 8; y += 8) {
+        line(0, y, PAGE_W, y, hColor, 0.25);
+      }
+
+      if (paper === 'slant') {
+        var cot = 1 / Math.tan(65 * Math.PI / 180);
+        var shift = PAGE_H * cot;
+        var oColor = 'rgba(150,184,230,.5)';
+        for (var xTop = 0; xTop <= PAGE_W + shift; xTop += 8) {
+          line(xTop - shift, PAGE_H, xTop, 0, oColor, 0.18);
+        }
+      }
+
+      if (paper === 'slant' || paper === 'ruled') {
+        line(20, 8, 20, PAGE_H - 8, 'rgba(214,98,116,.8)', 0.32);
+      }
+    } else if (paper === 'grid') {
+      var gColor = 'rgba(112,156,214,.72)';
+      var lw = 0.22;
+      for (var gx = 0; gx <= PAGE_W; gx += 5) line(gx, 0, gx, PAGE_H, gColor, lw);
+      for (var gy = 0; gy <= PAGE_H; gy += 5) line(0, gy, PAGE_W, gy, gColor, lw);
+    }
+
+    // лёгкая зернистость бумаги
+    var pat = ctx.createPattern(getNoiseCanvas(), 'repeat');
+    if (pat) {
+      ctx.save();
+      ctx.fillStyle = pat;
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // едва заметное затемнение к краям
+    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.035)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawLines(ctx, pageLines, geo, style, ink, font, sizePx, slantDeg, m) {
+    var ir = ink.rgb[0], ig = ink.rgb[1], ib = ink.rgb[2];
+    var baseSkew = Math.tan((slantDeg * Math.PI) / 180);
+
+    ctx.save();
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.font = font;
+
+    for (var li = 0; li < geo.baselines.length; li++) {
+      var line = pageLines[li];
+      if (!line || line.empty) continue;
+
+      var baseY = geo.baselines[li] * MM;
+      var lineStartX = (geo.leftText + rs() * (0.15 + 0.9 * m)) * MM;
+      var lineDy = rs() * (0.12 + 0.45 * m) * MM;
+      var tilt = rs() * 0.009 * m;
+      var walkDy = 0;
+      var sizeDrift = 0;
+      var x = lineStartX;
+
+      for (var wi = 0; wi < line.words.length; wi++) {
+        var word = line.words[wi];
+        var wordDy = rs() * (0.08 + 0.25 * m) * MM;
+
+        for (var ch of word) {
+          var wBase = ctx.measureText(ch).width;
+          var sizeMul = 1 + sizeDrift;
+          var cSx = sizeMul * (1 + rs() * (0.012 + 0.055 * m));
+          var cSy = sizeMul * (1 + rs() * (0.012 + 0.06 * m));
+          var rot = (rs() * (0.45 + 2.3 * m) * Math.PI) / 180;
+          var dy = lineDy + wordDy + walkDy + rs() * (0.05 + 0.15 * m) * MM;
+          var y = baseY + dy + (x - lineStartX) * tilt;
+          var skew = Math.max(0, baseSkew + rs() * (0.008 + 0.03 * m));
+
+          var a = ink.alpha * (0.92 + rnd() * 0.08);
+          if (ink.grain) a *= 0.55 + rnd() * 0.35;
+          a = clamp(a, 0.15, 1);
+
+          var cj = ink.grain ? 14 : 6;
+          var cr = clamp255(ir + Math.round(rs() * cj));
+          var cg = clamp255(ig + Math.round(rs() * cj * 0.85));
+          var cb = clamp255(ib + Math.round(rs() * cj * 0.85));
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.transform(1, 0, -skew, 1, 0, 0);
+          ctx.scale(cSx, cSy);
+          ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + a.toFixed(3) + ')';
+          ctx.fillText(ch, 0, 0);
+          if (ink.grain) {
+            ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (a * 0.4).toFixed(3) + ')';
+            ctx.fillText(ch, 0.35, -0.3);
+          }
+          ctx.restore();
+
+          x += wBase + rs() * (0.02 + 0.12 * m) * MM;
+
+          walkDy += rs() * 0.03 * m * MM;
+          walkDy = clamp(walkDy, -0.24 * m * MM, 0.24 * m * MM);
+
+          sizeDrift += rs() * 0.007 * m;
+          sizeDrift = clamp(sizeDrift, -0.04 * m, 0.04 * m);
+        }
+
+        if (wi < line.words.length - 1) {
+          var spBase = Math.max(ctx.measureText(' ').width, sizePx * 0.27) * style.spacing;
+          var sp = spBase * (1 + rs() * (0.03 + 0.07 * m)) + rs() * (0.05 + 0.25 * m) * MM;
+          x += Math.max(spBase * 0.85, sp);
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  var renderToken = 0;
+  var renderTimer = null;
+
+  function scheduleRender(delay) {
+    if (renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(function () {
+      renderTimer = null;
+      renderAll();
+    }, delay == null ? 120 : delay);
+  }
+
+  function renderAll() {
+    var token = ++renderToken;
+    var tr = T();
+
+    var rawText = els.text.value;
+    var paper = els.paper.value;
+    var style = STYLES[els.style.value];
+    var ink = INKS[els.ink.value];
+    var sizeFactor = Number(els.size.value) / 100;
+    var messSlider = Number(els.mess.value);
+    var slantDeg = Number(els.slant.value);
+    var skip = els.skip.checked;
+
+    var sizeMm = style.size * sizeFactor;
+    var sizePx = sizeMm * MM;
+    var font = style.weight + ' ' + sizePx + 'px ' + FONTS[style.font].family;
+
+    var geo = getGeometry(paper, style, sizeMm, skip);
+    var availPx = (geo.rightEdge - geo.leftText) * MM * 0.97;
+
+    var mctx = document.createElement('canvas').getContext('2d');
+    var lines = wrapText(rawText, mctx, font, availPx, style, sizePx);
+
+    var perPage = geo.baselines.length;
+    var pagesCount = Math.max(1, Math.ceil(lines.length / perPage));
+
+    var effMess = clamp(style.mess * (0.22 + 1.55 * messSlider / 100), 0, 1.7);
+
+    var frag = document.createDocumentFragment();
+
+    for (var p = 0; p < pagesCount; p++) {
+      var canvas = document.createElement('canvas');
+      canvas.width = PAGE_W * MM;
+      canvas.height = PAGE_H * MM;
+      var ctx = canvas.getContext('2d');
+
+      drawPaper(ctx, geo, paper);
+
+      var pageLines = lines.slice(p * perPage, (p + 1) * perPage);
+      drawLines(ctx, pageLines, geo, style, ink, font, sizePx, slantDeg, effMess);
+
+      var fig = document.createElement('figure');
+      fig.className = 'page';
+
+      var notebook = document.createElement('div');
+      notebook.className = 'notebook';
+      var sheet = document.createElement('div');
+      sheet.className = 'sheet';
+      sheet.appendChild(canvas);
+      notebook.appendChild(sheet);
+      fig.appendChild(notebook);
+
+      var cap = document.createElement('figcaption');
+      cap.textContent = tr.caption(p + 1, pagesCount);
+      fig.appendChild(cap);
+
+      frag.appendChild(fig);
+    }
+
+    if (token !== renderToken) return;
+
+    els.pages.innerHTML = '';
+    els.pages.appendChild(frag);
+    els.pagesCount.innerHTML = tr.pages + ' <b>' + pagesCount + '</b>';
+  }
+
+  var TONES = {
+    warm:    { hi: [255, 230, 180, .32], lo: [74, 40, 10, .17],  glow: [255, 238, 204, .20], vign: [8, 3, 0, .38] },
+    light:   { hi: [255, 246, 228, .24], lo: [70, 58, 44, .15],  glow: [255, 250, 240, .18], vign: [40, 25, 10, .16] },
+    dark:    { hi: [255, 214, 160, .26], lo: [14, 7, 2, .34],    glow: [255, 222, 178, .15], vign: [0, 0, 0, .5] },
+    neutral: { hi: [255, 255, 255, .30], lo: [35, 42, 54, .11],  glow: [255, 255, 255, .28], vign: [0, 0, 0, .10] }
+  };
+
+  function rgba(c, a) {
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? c[3] : a) + ')';
+  }
+
+  function traceRound(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  function cssLinear(c, x, y, w, h, deg, stops, comp) {
+    var rad = deg * Math.PI / 180;
+    var dx = Math.sin(rad), dy = -Math.cos(rad);
+    var len = Math.abs(w * dx) + Math.abs(h * dy);
+    var mx = x + w / 2, my = y + h / 2;
+    var x0 = mx - dx * len / 2, y0 = my - dy * len / 2;
+    var x1 = mx + dx * len / 2, y1 = my + dy * len / 2;
+    var g = c.createLinearGradient(x0, y0, x1, y1);
+    for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    c.save();
+    if (comp) c.globalCompositeOperation = comp;
+    c.fillStyle = g;
+    c.fillRect(x, y, w, h);
+    c.restore();
+  }
+
+  function cssRadial(c, comp, cx, cy, rx, ry, stops) {
+    c.save();
+    if (comp) c.globalCompositeOperation = comp;
+    c.translate(cx, cy);
+    c.scale(rx, ry);
+    var g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    c.fillStyle = g;
+    c.fillRect(-1e5, -1e5, 2e5, 2e5);
+    c.restore();
+  }
+
+  function drawExport(c, W, H, pageCanvas, tone, bgImg, bgOk) {
+    if (bgOk) {
+      var iw = bgImg.naturalWidth || bgImg.width;
+      var ih = bgImg.naturalHeight || bgImg.height;
+      var s = Math.max(W / iw, H / ih);
+      var dw = iw * s, dh = ih * s;
+      c.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    } else {
+      var g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#8a623f');
+      g.addColorStop(0.55, '#5a3a22');
+      g.addColorStop(1, '#2b190c');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+    }
+
+    var v = tone.vign;
+    var L = Math.round(W * 0.17);
+    var vg = c.createLinearGradient(0, 0, 0, L);
+    vg.addColorStop(0, rgba(v));
+    vg.addColorStop(1, rgba(v, 0));
+    c.fillStyle = vg; c.fillRect(0, 0, W, L);
+    vg = c.createLinearGradient(0, H, 0, H - L);
+    vg.addColorStop(0, rgba(v));
+    vg.addColorStop(1, rgba(v, 0));
+    c.fillStyle = vg; c.fillRect(0, H - L, W, L);
+    vg = c.createLinearGradient(0, 0, L, 0);
+    vg.addColorStop(0, rgba(v));
+    vg.addColorStop(1, rgba(v, 0));
+    c.fillStyle = vg; c.fillRect(0, 0, L, H);
+    vg = c.createLinearGradient(W, 0, W - L, 0);
+    vg.addColorStop(0, rgba(v));
+    vg.addColorStop(1, rgba(v, 0));
+    c.fillStyle = vg; c.fillRect(W - L, 0, L, H);
+
+    var pw = 684;
+    var ph = pw * 297 / 210;
+    var sc = pw / 740;
+    var r = 16 * sc;
+    var x0 = W / 2 - pw / 2;
+    var y0 = H / 2 - ph / 2 - 4;
+
+    c.save();
+    c.translate(x0 + pw / 2, y0 + ph / 2);
+    c.rotate(-1.6 * Math.PI / 180);
+    x0 = -pw / 2;
+    y0 = -ph / 2;
+
+    function castShadow(ox, oy, blur, spread, color) {
+      var inset = -spread;
+      var rx = x0 + inset * sc, ry = y0 + inset * sc;
+      var rw = pw - 2 * inset * sc, rh = ph - 2 * inset * sc;
+      c.save();
+      c.shadowColor = color;
+      c.shadowBlur = blur * sc;
+      c.shadowOffsetX = ox * sc;
+      c.shadowOffsetY = oy * sc;
+      traceRound(c, rx, ry, rw, rh, Math.max(2, r + spread * sc));
+      c.fillStyle = '#000';
+      c.fill();
+      c.restore();
+    }
+    castShadow(0, 16, 22, -8, 'rgba(10,5,0,.5)');
+    castShadow(14, 42, 55, -16, 'rgba(10,5,0,.6)');
+    castShadow(34, 78, 110, -30, 'rgba(6,3,0,.7)');
+
+    var stack = [
+      [13, 13.5, '#465d7b'],
+      [12, 12.5, '#5d7696'],
+      [10, 10.5, '#e8e1d1'],
+      [8.5, 9, '#d8cfbc'],
+      [7, 7.5, '#efe8da'],
+      [5.5, 6, '#e3dbc9'],
+      [4, 4.5, '#f4eee1'],
+      [2.5, 3, '#ebe4d4'],
+      [1, 1.5, 'rgba(255,253,247,.95)']
+    ];
+    for (var i = 0; i < stack.length; i++) {
+      var st = stack[i];
+      traceRound(c, x0 + st[0] * sc, y0 + st[1] * sc, pw, ph, r);
+      c.fillStyle = st[2];
+      c.fill();
+    }
+
+    c.save();
+    traceRound(c, x0, y0, pw, ph, r);
+    c.clip();
+    c.drawImage(pageCanvas, x0, y0, pw, ph);
+
+    cssRadial(c, 'multiply', x0 + pw * 0.20, y0 + ph * 0.03, pw * 0.95, ph * 0.65, [
+      [0, rgba(tone.hi)], [0.64, rgba(tone.hi, 0)], [1, rgba(tone.hi, 0)]
+    ]);
+    cssLinear(c, x0, y0, pw, ph, 90, [
+      [0, 'rgba(70,45,18,.13)'], [0.016, 'rgba(70,45,18,.03)'],
+      [0.04, 'rgba(255,255,255,.05)'], [0.10, 'rgba(255,255,255,0)']
+    ], 'multiply');
+    cssLinear(c, x0, y0, pw, ph, 155, [
+      [0.55, 'rgba(255,255,255,0)'], [1, rgba(tone.lo)]
+    ], 'multiply');
+    cssRadial(c, 'multiply', x0 + pw / 2, y0 + ph / 2, pw * 0.80, ph * 0.80, [
+      [0, 'rgba(75,45,15,0)'], [0.5, 'rgba(75,45,15,0)'], [1, 'rgba(75,45,15,.13)']
+    ]);
+    cssRadial(c, 'screen', x0 + pw * 0.16, y0, pw * 0.70, ph * 0.45, [
+      [0, rgba(tone.glow)], [0.70, rgba(tone.glow, 0)], [1, rgba(tone.glow, 0)]
+    ]);
+    c.restore();
+
+    traceRound(c, x0, y0, pw, ph, r);
+    c.lineWidth = 2;
+    c.strokeStyle = 'rgba(80,60,35,.16)';
+    c.stroke();
+
+    c.restore();
+  }
+
+  function buildExportCanvas(pageCanvas, cb) {
+    var W = 1600, H = 1200;
+    var out = document.createElement('canvas');
+    out.width = W;
+    out.height = H;
+    var c = out.getContext('2d');
+    var bg = BACKGROUNDS[currentBg] || BACKGROUNDS.oak;
+    var tone = TONES[bg.tone] || TONES.warm;
+    var src = window.DESK_DATA && window.DESK_DATA[currentBg];
+
+    var finish = function (img, ok) {
+      drawExport(c, W, H, pageCanvas, tone, img, ok);
+      cb(out);
+    };
+
+    if (src) {
+      var img = new Image();
+      img.onload = function () { finish(img, true); };
+      img.onerror = function () { finish(null, false); };
+      img.src = src;
+    } else {
+      finish(null, false);
+    }
+  }
+
+  function downloadPNG() {
+    var canvases = Array.prototype.slice.call(els.pages.querySelectorAll('canvas'));
+    canvases.forEach(function (canvas, i) {
+      buildExportCanvas(canvas, function (out) {
+        out.toBlob(function (blob) {
+          if (!blob) return;
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = T().filePrefix + (i + 1) + '.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+        }, 'image/png');
+      });
+    });
+  }
+
+  function printPages() {
+    var canvases = Array.prototype.slice.call(els.pages.querySelectorAll('canvas'));
+    if (!canvases.length) return;
+    var tr = T();
+
+    var imgs = canvases.map(function (c) {
+      return '<img src="' + c.toDataURL('image/png') + '" alt="">';
+    }).join('');
+
+    var w = window.open('', '_blank');
+    if (!w) {
+      alert(tr.popupBlocked);
+      return;
+    }
+
+    w.document.write(
+      '<!DOCTYPE html><html lang="' + tr.htmlLang + '"><head><meta charset="utf-8"><title>' + tr.printTitle + '</title><style>' +
+      '@page{size:A4;margin:0}' +
+      'html,body{margin:0;padding:0;background:#fff}' +
+      'img{display:block;width:210mm;height:297mm;object-fit:cover}' +
+      'img:not(:last-child){page-break-after:always;break-after:page}' +
+      '</style></head><body>' + imgs + '</body></html>'
+    );
+    w.document.close();
+
+    var go = function () {
+      try { w.focus(); w.print(); } catch (e) {}
+    };
+    setTimeout(go, 600);
+  }
+
+  function applyStylePreset() {
+    var style = STYLES[els.style.value];
+    els.slant.value = style.slant;
+  }
+
+  var FONT_TEST = 'Привет, ёжик! Привіт, їжак, ґанок, єнот! Hello, quick brown fox!';
+
+  function loadFontsAndRender() {
+    var specs = [
+      '400 48px "Marck Script"',
+      '400 48px "Bad Script"',
+      '400 48px "Neucha"',
+      '400 48px "Caveat"',
+      '500 48px "Caveat"',
+      '600 48px "Caveat"',
+      '700 48px "Caveat"'
+    ];
+    Promise.all(specs.map(function (s) {
+      return document.fonts.load(s, FONT_TEST);
+    })).catch(function () {}).then(function () {
+      return document.fonts.ready;
+    }).catch(function () {}).then(function () {
+      scheduleRender(0);
+    });
+  }
+
+  function init() {
+    loadSavedBg();
+    lastSample = els.text.value;
+    applyLanguage('ru');
+    applyBackground(currentBg);
+    applyStylePreset();
+    updateLabels();
+    updateCharCount();
+
+    els.bgPicker.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.bg-thumb') : null;
+      if (!btn) return;
+      var id = btn.getAttribute('data-bg');
+      if (!id || id === currentBg) return;
+      applyBackground(id);
+    });
+
+    els.style.addEventListener('change', function () {
+      applyStylePreset();
+      updateLabels();
+      scheduleRender(0);
+    });
+
+    els.ink.addEventListener('change', function () {
+      updateInkDot();
+      scheduleRender(0);
+    });
+
+    els.paper.addEventListener('change', function () { scheduleRender(0); });
+    els.skip.addEventListener('change', function () { scheduleRender(0); });
+
+    els.size.addEventListener('input', function () {
+      updateLabels();
+      scheduleRender(120);
+    });
+    els.mess.addEventListener('input', function () {
+      updateLabels();
+      scheduleRender(120);
+    });
+    els.slant.addEventListener('input', function () {
+      updateLabels();
+      scheduleRender(120);
+    });
+
+    els.text.addEventListener('input', function () {
+      updateCharCount();
+      scheduleRender(350);
+    });
+
+    els.langSwitch.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-lang]') : null;
+      if (!btn) return;
+      var lang = btn.getAttribute('data-lang');
+      if (!lang || lang === LANG) return;
+      applyLanguage(lang);
+      scheduleRender(0);
+      loadFontsAndRender();
+    });
+
+    els.btnReroll.addEventListener('click', function () {
+      renderAll();
+    });
+    els.btnDownload.addEventListener('click', downloadPNG);
+    els.btnPrint.addEventListener('click', printPages);
+
+    renderAll();
+    loadFontsAndRender();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
